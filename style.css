@@ -45,3 +45,11 @@ body.dark .reader-controls{border-color:var(--line)}
 body.dark .progress-track{background:#2a3c33}
 body.dark .sidebar{box-shadow:0 0 0 1px #ffffff08}
 @media(max-width:760px){.theme-toggle span{display:none}.theme-toggle{padding:8px 10px}}
+
+.adhan-panel{margin-top:16px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px}
+.adhan-panel h3{margin:4px 0;font-size:18px}
+.adhan-actions{display:flex;gap:8px;flex-wrap:wrap}
+.adhan-panel audio{grid-column:1/-1;margin:0;max-width:100%}
+.adhan-panel #adhanStatus{grid-column:1/-1}
+body.dark .adhan-panel{background:#192722;border-color:#2b4036}
+@media(max-width:760px){.adhan-panel{grid-template-columns:1fr}.adhan-actions{grid-column:1}.adhan-panel audio{grid-column:1}}

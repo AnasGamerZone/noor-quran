@@ -90,7 +90,13 @@
         <div class="section-heading"><div><span class="eyebrow">على موعد مع الصلاة</span><h2>مواقيت الصلاة</h2><p class="muted">تُحسب المواقيت حسب إحداثيات موقعك وطريقة الحساب المختارة.</p></div><button id="locateBtn" class="primary-btn">تحديد موقعي <span>⌖</span></button></div>
         <div class="panel location-panel"><div><b id="prayerLocation">لم يتم تحديد الموقع بعد</b><small>اسمح للمتصفح بالوصول إلى موقعك للحصول على مواقيت أدق.</small></div><select id="methodSelect" class="method-select"><option value="5">الهيئة المصرية العامة للمساحة</option><option value="4">أم القرى</option><option value="3">رابطة العالم الإسلامي</option><option value="2">ISNA</option></select></div>
         <div id="prayerGrid" class="prayer-grid"><div class="panel empty-state">اضغط «تحديد موقعي» لعرض مواقيت الصلاة.</div></div>
-        <p class="note">تنبيه: الموقع لا يرسل إشعارات أذان تلقائية وهو مغلق. هذه الصفحة تعرض المواقيت عند فتحها، ويمكنك تشغيل صوت الأذان يدوياً عند الحاجة.</p>
+        <div class="panel adhan-panel">
+          <div><span class="eyebrow">صوت الأذان</span><h3>استمع إلى الأذان</h3><p class="muted">يمكنك تجربة الصوت أو تفعيل الأذان عند دخول وقت الصلاة ما دامت الصفحة مفتوحة.</p></div>
+          <div class="adhan-actions"><button id="testAdhan" class="primary-btn">▶ تجربة الأذان</button><button id="enableAdhan" class="small-btn">تفعيل الأذان التلقائي</button></div>
+          <div id="adhanStatus" class="muted">الأذان التلقائي غير مفعّل</div>
+          <audio id="adhanPlayer" controls preload="none"></audio>
+        </div>
+        <p class="note">تنبيه: الأذان التلقائي يعمل فقط إذا كانت الصفحة مفتوحة والجهاز يعمل والإنترنت متصل، وقد يحتاج السماح بالصوت من المتصفح. لا يعمل بعد إغلاق الصفحة أو إيقاف الجهاز.</p>
       </section>
 
       <section class="page" id="page-qibla">

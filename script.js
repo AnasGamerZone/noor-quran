@@ -27,7 +27,9 @@ async function loadSurah(num,name,count,type){
 }
 $('#fontUp').onclick=()=>{currentAyahFont=Math.min(40,currentAyahFont+2);$$('.ayah').forEach(a=>a.style.fontSize=currentAyahFont+'px')};
 $('#fontDown').onclick=()=>{currentAyahFont=Math.max(17,currentAyahFont-2);$$('.ayah').forEach(a=>a.style.fontSize=currentAyahFont+'px')};
-$('#playSurah').onclick=()=>{if(!currentSurah)return toast('اختر سورة أولاً');const audio=$('#audioPlayer');audio.src=`https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/${currentSurah.num}.mp3`;audio.play().catch(()=>toast('تعذر تشغيل الصوت؛ تحقق من الإنترنت'))};
+$('#playSurah').onclick=async()=>{if(!currentSurah)return toast('اختر سورة أولاً');const audio=$('#audioPlayer');$('#audioStatus').textContent='جارٍ تحميل التلاوة...';audio.src=`https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/${currentSurah.num}.mp3`;try{await audio.play();$('#audioStatus').textContent='التلاوة تعمل الآن';}catch(e){$('#audioStatus').textContent='لم يبدأ الصوت. اضغط تشغيل من مشغل الصوت وتأكد من الإنترنت.';toast('تعذر بدء التلاوة؛ جرّب زر التشغيل في مشغل الصوت أسفل الآيات.')}};
+$('#audioPlayer').addEventListener('error',()=>{$('#audioStatus').textContent='تعذر تحميل ملف التلاوة. تحقق من الاتصال ثم أعد المحاولة.'});
+$('#audioPlayer').addEventListener('playing',()=>{$('#audioStatus').textContent='التلاوة تعمل الآن'});
 
 const adhkar={
  morning:[
@@ -98,3 +100,43 @@ $('#methodSelect').onchange=()=>{if(userCoords)loadPrayerTimes(userCoords.lat,us
    updateThemeButton();
  });
 })();
+
+// مشغل الأذان والتنبيه عند دخول وقت الصلاة (طالما الصفحة مفتوحة)
+const adhanSources={
+ Fajr:'https://archive.org/download/adhan.recordings.from.doha.qatar/Adhan_Doha_Qatar_01_Fajr_Adhan.mp3',
+ Dhuhr:'https://archive.org/download/adhan.recordings.from.doha.qatar/Adhan_Doha_Qatar_02_Dhuhr_Adhan.mp3',
+ Asr:'https://archive.org/download/adhan.recordings.from.doha.qatar/Adhan_Doha_Qatar_03_Asr_Adhan.mp3',
+ Maghrib:'https://archive.org/download/adhan.recordings.from.doha.qatar/Adhan_Doha_Qatar_04_Maghrib_Adhan.mp3',
+ Isha:'https://archive.org/download/adhan.recordings.from.doha.qatar/Adhan_Doha_Qatar_05_Isha_Adhan.mp3'
+};
+let adhanEnabled=false, lastAdhanKey='';
+const adhanAudio=$('#adhanPlayer');
+function playAdhan(prayer='Dhuhr'){
+ const src=adhanSources[prayer]||adhanSources.Dhuhr;
+ if(adhanAudio.src!==src)adhanAudio.src=src;
+ adhanAudio.play().then(()=>{$('#adhanStatus').textContent=`يُشغَّل أذان ${prayerNames[prayer]||'الصلاة'} الآن`}).catch(()=>{$('#adhanStatus').textContent='لم يبدأ الصوت. اضغط تشغيل في مشغل الأذان واسمح بالصوت من المتصفح.';toast('اسمح بتشغيل الصوت من المتصفح ثم جرّب مرة أخرى')});
+}
+$('#testAdhan').addEventListener('click',()=>playAdhan('Dhuhr'));
+adhanAudio.addEventListener('error',()=>{$('#adhanStatus').textContent='تعذر تحميل ملف الأذان. تحقق من اتصال الإنترنت.'});
+$('#enableAdhan').addEventListener('click',()=>{
+ adhanEnabled=!adhanEnabled;
+ $('#enableAdhan').textContent=adhanEnabled?'إيقاف الأذان التلقائي':'تفعيل الأذان التلقائي';
+ $('#enableAdhan').classList.toggle('selected',adhanEnabled);
+ $('#adhanStatus').textContent=adhanEnabled?'تم التفعيل. سيعمل الأذان عند دخول الوقت والصفحة مفتوحة.':'الأذان التلقائي متوقف';
+ if(adhanEnabled){
+   // محاولة تشغيل قصيرة داخل تفاعل المستخدم لتهيئة صلاحية الصوت؛ لا نبدأ أذاناً كاملاً هنا.
+   adhanAudio.src=adhanSources.Dhuhr;
+   adhanAudio.load();
+ }
+});
+function checkAdhanTime(){
+ if(!adhanEnabled||!prayerData)return;
+ const now=new Date(), minute=now.getHours()*60+now.getMinutes();
+ for(const key of ['Fajr','Dhuhr','Asr','Maghrib','Isha']){
+   const [h,m]=prayerData.timings[key].split(' ')[0].split(':').map(Number);
+   const prayerMinute=h*60+m;
+   const stamp=`${now.getFullYear()}-${now.getMonth()}-${now.getDate()}-${key}`;
+   if(minute===prayerMinute&&lastAdhanKey!==stamp){lastAdhanKey=stamp;playAdhan(key);break;}
+ }
+}
+setInterval(checkAdhanTime,15000);
