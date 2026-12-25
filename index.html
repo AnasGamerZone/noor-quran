@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b3028">
+  <title>نور | القرآن الكريم</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="intro-screen" id="introScreen">
+    <div class="intro-content">
+      <div class="intro-symbol">۞</div>
+      <div class="intro-title">نُــــور</div>
+      <div class="intro-subtitle">رفيقك إلى الطمأنينة</div>
+      <div class="intro-loader"><span></span></div>
+      <small>بسم الله الرحمن الرحيم</small>
+    </div>
+  </div>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#"><span class="brand-mark">۞</span><span><b>نُور</b><small>رفيقك إلى الطمأنينة</small></span></a>
+      <nav class="nav">
+        <button class="nav-link active" data-page="home"><span>⌂</span> الرئيسية</button>
+        <button class="nav-link" data-page="quran"><span>۞</span> القرآن الكريم</button>
+        <button class="nav-link" data-page="adhkar"><span>☼</span> الأذكار</button>
+        <button class="nav-link" data-page="daily"><span>✦</span> وردي اليومي</button>
+        <button class="nav-link" data-page="prayer"><span>◷</span> مواقيت الصلاة</button>
+        <button class="nav-link" data-page="qibla"><span>⌖</span> اتجاه القبلة</button>
+      </nav>
+      <div class="sidebar-note"><span>✧</span><p>«ألا بذكر الله تطمئن القلوب»</p><small>سورة الرعد · ٢٨</small></div>
+      <div class="sidebar-foot">نسخة ويب مجانية · نور</div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="menu-btn" id="menuBtn" aria-label="القائمة">☰</button>
+        <div class="date-line" id="todayDate">أهلاً بك في نور</div>
+        <div class="top-actions"><button class="theme-toggle" id="themeToggle" aria-label="تبديل الوضع الليلي" title="تبديل الوضع الليلي">☾ <span>الوضع الليلي</span></button><span class="status-dot"></span><span id="locationLabel">حدد موقعك للمواقيت</span></div>
+      </header>
+
+      <section class="page active" id="page-home">
+        <div class="hero">
+          <div class="hero-copy">
+            <span class="eyebrow">بسم الله الرحمن الرحيم</span>
+            <h1>اجعل للقرآن<br><em>موعداً في يومك</em></h1>
+            <p>مساحة هادئة للقراءة والذكر، تذكّرك بصلاتك وتعينك على الثبات على وردك اليومي.</p>
+            <button class="primary-btn" data-go="quran">ابدأ القراءة <span>←</span></button>
+          </div>
+          <div class="hero-art" aria-hidden="true"><div class="ornament">۞</div><div class="arch"></div><div class="floating-star">✧</div></div>
+          <div class="hero-bottom">﴿ وَهُوَ مَعَكُمْ أَيْنَ مَا كُنْتُمْ ﴾ <small>الحديد · ٤</small></div>
+        </div>
+
+        <div class="section-heading"><div><span class="eyebrow">مساحتك اليومية</span><h2>كيف نبدأ اليوم؟</h2></div><span class="muted" id="hijriDate">لحظات من السكينة</span></div>
+        <div class="feature-grid">
+          <button class="feature-card quran-card" data-go="quran"><span class="feature-icon">۞</span><b>القرآن الكريم</b><small>اقرأ واستمع إلى السور</small><span class="card-arrow">←</span></button>
+          <button class="feature-card adhkar-card" data-go="adhkar"><span class="feature-icon">☼</span><b>الأذكار</b><small>أذكار الصباح والمساء وغيرها</small><span class="card-arrow">←</span></button>
+          <button class="feature-card daily-card" data-go="daily"><span class="feature-icon">✦</span><b>وردي اليومي</b><small>حدد هدفك وتابع إنجازك</small><span class="card-arrow">←</span></button>
+          <button class="feature-card prayer-card" data-go="prayer"><span class="feature-icon">◷</span><b>مواقيت الصلاة</b><small>اعرف الصلاة القادمة</small><span class="card-arrow">←</span></button>
+        </div>
+        <div class="bottom-grid">
+          <div class="panel next-prayer"><div class="panel-title"><h3>الصلاة القادمة</h3><span>◷</span></div><div class="next-name" id="nextPrayerName">—</div><div class="next-time" id="nextPrayerTime">فعّل الموقع لعرض المواقيت</div><button class="text-btn" data-go="prayer">كل المواقيت ←</button></div>
+          <div class="panel daily-verse"><span class="eyebrow">آية اليوم</span><p class="verse" id="verseOfDay">﴿ فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ ﴾</p><small>سورة البقرة · ١٥٢</small></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-quran">
+        <div class="section-heading"><div><span class="eyebrow">كلام الله تعالى</span><h2>القرآن الكريم</h2><p class="muted">اختر سورة وابدأ رحلتك مع الآيات.</p></div></div>
+        <div class="quran-layout">
+          <div class="panel surah-panel"><div class="panel-title"><h3>السور</h3><span id="surahCount">١١٤ سورة</span></div><input id="surahSearch" class="search-input" placeholder="ابحث عن سورة..." autocomplete="off"><div id="surahList" class="surah-list"><div class="loading">جارٍ تحميل السور...</div></div></div>
+          <div class="panel reader-panel"><div class="reader-head"><div><span class="eyebrow">القراءة</span><h3 id="currentSurah">اختر سورة للبدء</h3><small id="surahMeta">سيظهر نص السورة هنا</small></div><button id="playSurah" class="icon-btn" title="استمع للسورة">▶</button></div><div id="ayahContainer" class="ayah-container"><div class="empty-state">۞<p>اختر سورة من القائمة لعرض آياتها</p></div></div><div class="reader-controls"><button id="fontDown" class="small-btn">A−</button><button id="fontUp" class="small-btn">A+</button><span id="audioStatus" class="muted">يمكنك تكبير الخط أو تصغيره</span></div><audio id="audioPlayer" controls></audio></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-adhkar">
+        <div class="section-heading"><div><span class="eyebrow">حصن المسلم</span><h2>الأذكار</h2><p class="muted">اختر القسم، وردد الذكر بهدوء وحضور قلب.</p></div></div>
+        <div class="tabs" id="dhikrTabs"><button class="tab active" data-kind="morning">أذكار الصباح</button><button class="tab" data-kind="evening">أذكار المساء</button><button class="tab" data-kind="after">بعد الصلاة</button><button class="tab" data-kind="general">أذكار متنوعة</button></div>
+        <div id="dhikrList" class="dhikr-grid"></div>
+      </section>
+
+      <section class="page" id="page-daily">
+        <div class="section-heading"><div><span class="eyebrow">خطوة ثابتة كل يوم</span><h2>وردي اليومي</h2><p class="muted">اختر هدفاً واقعياً، فالقليل الدائم خير من الكثير المنقطع.</p></div></div>
+        <div class="daily-layout"><div class="panel goal-panel"><span class="eyebrow">هدف القراءة</span><h3>كم صفحة تريد أن تقرأ اليوم؟</h3><div class="goal-options"><button data-goal="2">صفحتان</button><button data-goal="5" class="selected">٥ صفحات</button><button data-goal="10">١٠ صفحات</button><button data-goal="20">٢٠ صفحة</button></div><div class="progress-wrap"><div class="progress-label"><span>إنجاز اليوم</span><b id="progressText">٠ / ٥ صفحات</b></div><div class="progress-track"><div id="progressBar"></div></div></div><div class="counter-controls"><button id="decreasePage" class="small-btn">−</button><strong id="pagesRead">٠</strong><button id="increasePage" class="primary-btn">أتممت صفحة +</button></div><button id="resetDaily" class="text-btn">إعادة ضبط ورد اليوم</button></div><div class="panel encouragement"><div class="big-star">✦</div><h3>الثبات يصنع الأثر</h3><p>لا تجعل هدفك أن تنتهي سريعاً، بل أن تعود إلى القرآن كل يوم. ابدأ بما تستطيع، وزد بالتدريج.</p><span>«أحب الأعمال إلى الله أدومها وإن قل»</span></div></div>
+      </section>
+
+      <section class="page" id="page-prayer">
+        <div class="section-heading"><div><span class="eyebrow">على موعد مع الصلاة</span><h2>مواقيت الصلاة</h2><p class="muted">تُحسب المواقيت حسب إحداثيات موقعك وطريقة الحساب المختارة.</p></div><button id="locateBtn" class="primary-btn">تحديد موقعي <span>⌖</span></button></div>
+        <div class="panel location-panel"><div><b id="prayerLocation">لم يتم تحديد الموقع بعد</b><small>اسمح للمتصفح بالوصول إلى موقعك للحصول على مواقيت أدق.</small></div><select id="methodSelect" class="method-select"><option value="5">الهيئة المصرية العامة للمساحة</option><option value="4">أم القرى</option><option value="3">رابطة العالم الإسلامي</option><option value="2">ISNA</option></select></div>
+        <div id="prayerGrid" class="prayer-grid"><div class="panel empty-state">اضغط «تحديد موقعي» لعرض مواقيت الصلاة.</div></div>
+        <p class="note">تنبيه: الموقع لا يرسل إشعارات أذان تلقائية وهو مغلق. هذه الصفحة تعرض المواقيت عند فتحها، ويمكنك تشغيل صوت الأذان يدوياً عند الحاجة.</p>
+      </section>
+
+      <section class="page" id="page-qibla">
+        <div class="section-heading"><div><span class="eyebrow">قبلة المسلمين</span><h2>اتجاه القبلة</h2><p class="muted">حدد موقعك لمعرفة الاتجاه من مكانك إلى الكعبة المشرفة.</p></div><button id="qiblaLocateBtn" class="primary-btn">تحديد موقعي <span>⌖</span></button></div>
+        <div class="qibla-layout"><div class="panel compass-panel"><div class="compass" id="compass"><div class="compass-label north">شمال</div><div class="compass-label east">شرق</div><div class="compass-label south">جنوب</div><div class="compass-label west">غرب</div><div class="compass-ring"><div class="needle" id="needle"><span>▲</span></div><div class="kaaba">▣</div></div></div><div class="qibla-result"><span class="eyebrow">اتجاه القبلة</span><strong id="qiblaDegree">—°</strong><span id="qiblaDirection">حدد موقعك أولاً</span></div></div><div class="panel qibla-info"><span class="feature-icon">⌖</span><h3>كيف تستخدم البوصلة؟</h3><p>اسمح بالوصول إلى موقعك. تشير العلامة داخل البوصلة إلى اتجاه القبلة بالنسبة إلى الشمال الحقيقي.</p><p class="note">قد تتأثر دقة البوصلة بحساسات الجهاز والمعادن القريبة. على الكمبيوتر المكتبي، اعتمد على زاوية الاتجاه المعروضة واستخدم بوصلة موثوقة للتحقق.</p><b id="qiblaLocation">الموقع غير محدد</b></div></div>
+      </section>
+      <footer>صُنع بمحبة ليكون الذكر أقرب إلى يومك <span>۞</span></footer>
+    </main>
+  </div>
+  <div id="toast" class="toast"></div>
+  <script src="script.js"></script>
+</body>
+</html>
