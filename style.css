@@ -53,3 +53,22 @@ body.dark .sidebar{box-shadow:0 0 0 1px #ffffff08}
 .adhan-panel #adhanStatus{grid-column:1/-1}
 body.dark .adhan-panel{background:#192722;border-color:#2b4036}
 @media(max-width:760px){.adhan-panel{grid-template-columns:1fr}.adhan-actions{grid-column:1}.adhan-panel audio{grid-column:1}}
+
+/* Reciter selector */
+.reciter-section{margin-bottom:18px}
+.reciter-section .panel-title{margin-bottom:12px;align-items:end}
+.reciter-section .panel-title h3{margin:4px 0 0;font-size:19px}
+.reciter-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.reciter-card{min-width:0;border:1px solid var(--line);border-radius:14px;background:var(--white);padding:10px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:7px;color:var(--ink);cursor:pointer;transition:.2s}
+.reciter-card:hover{transform:translateY(-2px);border-color:var(--gold)}
+.reciter-card.selected{border:2px solid var(--gold);background:#f5f0e4;box-shadow:0 5px 18px #987d4020}
+.reciter-card img,.reciter-placeholder{width:76px;height:76px;border-radius:50%;object-fit:cover;background:#e8e2d2;border:2px solid #d4c49d}
+.reciter-placeholder{display:grid;place-items:center;color:#315747;font-family:'Amiri',serif;font-weight:bold;font-size:18px}
+.reciter-card-name{font-weight:800;font-size:12px;text-align:center;line-height:1.5}
+.reciter-card small{font-size:10px;color:var(--muted)}
+.reciter-credit{font-size:10px;color:var(--muted);margin:8px 2px 0}
+body.dark .reciter-card{background:#192722;color:#e4eee8;border-color:#2b4036}
+body.dark .reciter-card.selected{background:#263c32;border-color:#c8a86b}
+body.dark .reciter-placeholder{background:#30483b;color:#e5d4a9;border-color:#536a58}
+@media(max-width:1000px){.reciter-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:480px){.reciter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.reciter-card img,.reciter-placeholder{width:68px;height:68px}}

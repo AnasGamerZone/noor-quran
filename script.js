@@ -2,6 +2,7 @@ const $ = (s, root=document) => root.querySelector(s);
 const $$ = (s, root=document) => [...root.querySelectorAll(s)];
 const pages = ['home','quran','adhkar','daily','prayer','qibla'];
 let currentSurah = null, currentAyahFont = 25, prayerData = null, userCoords = null, goal = 5, readPages = 0;
+let selectedReciter = 'ar.alafasy', selectedReciterName = 'مشاري راشد العفاسي', audioPlaylist = [], audioIndex = 0;
 const prayerNames = {Fajr:'الفجر',Sunrise:'الشروق',Dhuhr:'الظهر',Asr:'العصر',Maghrib:'المغرب',Isha:'العشاء'};
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
 function showPage(name){pages.forEach(p=>$('#page-'+p).classList.toggle('active',p===name));$$('.nav-link').forEach(b=>b.classList.toggle('active',b.dataset.page===name));$('#sidebar').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});if(name==='quran'&&!$('#surahList').dataset.loaded)loadSurahs();}
@@ -27,9 +28,58 @@ async function loadSurah(num,name,count,type){
 }
 $('#fontUp').onclick=()=>{currentAyahFont=Math.min(40,currentAyahFont+2);$$('.ayah').forEach(a=>a.style.fontSize=currentAyahFont+'px')};
 $('#fontDown').onclick=()=>{currentAyahFont=Math.max(17,currentAyahFont-2);$$('.ayah').forEach(a=>a.style.fontSize=currentAyahFont+'px')};
-$('#playSurah').onclick=async()=>{if(!currentSurah)return toast('اختر سورة أولاً');const audio=$('#audioPlayer');$('#audioStatus').textContent='جارٍ تحميل التلاوة...';audio.src=`https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/${currentSurah.num}.mp3`;try{await audio.play();$('#audioStatus').textContent='التلاوة تعمل الآن';}catch(e){$('#audioStatus').textContent='لم يبدأ الصوت. اضغط تشغيل من مشغل الصوت وتأكد من الإنترنت.';toast('تعذر بدء التلاوة؛ جرّب زر التشغيل في مشغل الصوت أسفل الآيات.')}};
-$('#audioPlayer').addEventListener('error',()=>{$('#audioStatus').textContent='تعذر تحميل ملف التلاوة. تحقق من الاتصال ثم أعد المحاولة.'});
-$('#audioPlayer').addEventListener('playing',()=>{$('#audioStatus').textContent='التلاوة تعمل الآن'});
+const quranAudio = $('#audioPlayer');
+function setAudioStatus(message){ $('#audioStatus').textContent = message; }
+function audioSurahUrl(edition, surah){ return `https://cdn.islamic.network/quran/audio-surah/128/${edition}/${surah}.mp3`; }
+async function prepareAyahFallback(){
+ if(!currentSurah) return false;
+ try{
+   const response = await fetch(`https://api.alquran.cloud/v1/surah/${currentSurah.num}/${selectedReciter}`);
+   if(!response.ok) throw new Error('API response not OK');
+   const payload = await response.json();
+   const urls = (payload?.data?.ayahs || []).map(a=>a.audio).filter(Boolean);
+   if(!urls.length) throw new Error('No audio URLs');
+   audioPlaylist = urls; audioIndex = 0;
+   quranAudio.pause(); quranAudio.src = audioPlaylist[0]; quranAudio.load();
+   quranAudio.onended = ()=>{
+     audioIndex++;
+     if(audioIndex < audioPlaylist.length){
+       quranAudio.src=audioPlaylist[audioIndex]; quranAudio.load();
+       quranAudio.play().catch(()=>setAudioStatus('اضغط تشغيل لمتابعة الآيات التالية.'));
+     } else setAudioStatus('انتهت تلاوة السورة.');
+   };
+   setAudioStatus('تم تجهيز التلاوة آيةً آية. اضغط تشغيل في المشغل.');
+   return true;
+ }catch(error){ setAudioStatus('تعذر الوصول إلى خادم الصوت. جرّب قارئاً آخر أو تحقق من اتصال الإنترنت.'); return false; }
+}
+$('#playSurah').onclick=async()=>{
+ if(!currentSurah){toast('اختر سورة أولاً');return;}
+ quranAudio.pause(); quranAudio.onended=null; audioPlaylist=[]; audioIndex=0;
+ quranAudio.src=audioSurahUrl(selectedReciter,currentSurah.num); quranAudio.load();
+ setAudioStatus(`جارٍ تحميل سورة ${currentSurah.name} بصوت ${selectedReciterName}...`);
+ try{
+   await quranAudio.play();
+   setAudioStatus(`تُتلى سورة ${currentSurah.name} بصوت ${selectedReciterName}`);
+ }catch(error){
+   setAudioStatus('لم يبدأ ملف السورة؛ نحاول مساراً بديلاً...');
+   const ok=await prepareAyahFallback();
+   if(ok) quranAudio.play().then(()=>setAudioStatus(`تُتلى سورة ${currentSurah.name} بصوت ${selectedReciterName}`)).catch(()=>setAudioStatus('اضغط زر التشغيل داخل مشغل الصوت لبدء التلاوة.'));
+ }
+};
+$$('.reciter-card').forEach(card=>card.addEventListener('click',()=>{
+ $$('.reciter-card').forEach(c=>c.classList.toggle('selected',c===card));
+ selectedReciter=card.dataset.reciter; selectedReciterName=card.dataset.name;
+ $('#selectedReciterLabel').textContent=`القارئ المختار: ${selectedReciterName}`;
+ quranAudio.pause(); quranAudio.removeAttribute('src'); quranAudio.load(); quranAudio.onended=null;
+ setAudioStatus(`تم اختيار ${selectedReciterName}. اختر سورة ثم اضغط الاستماع.`);
+}));
+quranAudio.addEventListener('error',()=>{
+ if(currentSurah && !audioPlaylist.length){
+   setAudioStatus('تعذر تحميل الملف المباشر؛ نحاول تشغيل الآيات من مصدر بديل...');
+   prepareAyahFallback();
+ } else setAudioStatus('تعذر تحميل الصوت. تحقق من اتصال الإنترنت أو جرّب قارئاً آخر.');
+});
+quranAudio.addEventListener('playing',()=>{if(currentSurah)setAudioStatus(`التلاوة تعمل الآن · ${selectedReciterName}`)});
 
 const adhkar={
  morning:[
