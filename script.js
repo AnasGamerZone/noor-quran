@@ -195,15 +195,21 @@ setInterval(checkAdhanTime,15000);
 // نظام التحديات اليومية والنقاط والمستويات
 // =====================================
 
+
 (function initNoorLevels() {
   const storageKey = 'noor-xp-system-v1';
 
-  const tasks = [
+  const tasksPool = [
     { id: 'pages', name: 'قراءة صفحتين من القرآن', points: 20, icon: '📖' },
     { id: 'morning', name: 'إتمام أذكار الصباح', points: 15, icon: '🌅' },
     { id: 'evening', name: 'إتمام أذكار المساء', points: 15, icon: '🌙' },
     { id: 'listen', name: 'الاستماع إلى سورة كاملة', points: 20, icon: '🎧' },
-    { id: 'juz', name: 'إتمام قراءة جزء من القرآن', points: 50, icon: '🏆' }
+    { id: 'juz', name: 'قراءة جزء من القرآن', points: 50, icon: '🏆' },
+    { id: 'adhkar', name: 'قراءة أذكار متنوعة', points: 15, icon: '🤲' },
+    { id: 'surah', name: 'قراءة سورة الكهف أو سورة تختارها', points: 25, icon: '📚' },
+    { id: 'tasbeeh', name: 'التسبيح والاستغفار', points: 15, icon: '📿' },
+    { id: 'night', name: 'قراءة أذكار النوم', points: 15, icon: '🌙' },
+    { id: 'reflection', name: 'قراءة آيات والتدبر في معانيها', points: 20, icon: '✨' }
   ];
 
   const levels = [
@@ -225,34 +231,70 @@ setInterval(checkAdhanTime,15000);
       return JSON.parse(localStorage.getItem(storageKey)) || {
         xp: 0,
         completed: [],
-        date: today()
+        date: today(),
+        history: []
       };
     } catch {
-      return { xp: 0, completed: [], date: today() };
+      return { xp: 0, completed: [], date: today(), history: [] };
     }
   }
 
   let data = loadData();
-
-  // إعادة التحديات عند بداية يوم جديد مع الاحتفاظ بالنقاط
-  if (data.date !== today()) {
-    data.completed = [];
-    data.date = today();
-    saveData();
-  }
+  data.xp = Number(data.xp) || 0;
+  data.completed = Array.isArray(data.completed) ? data.completed : [];
+  data.history = Array.isArray(data.history) ? data.history : [];
 
   function saveData() {
     localStorage.setItem(storageKey, JSON.stringify(data));
   }
 
-  function getLevel() {
-    let current = levels[0];
+  // اختيار تحديات مختلفة حسب تاريخ اليوم
+  function getTodayTasks() {
+    const start = new Date(2026, 0, 1);
+    const now = new Date();
+    const current = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const days = Math.floor((current - start) / 86400000);
+    const offset = ((days % tasksPool.length) + tasksPool.length) % tasksPool.length;
 
-    for (const level of levels) {
-      if (data.xp >= level.xp) current = level;
+    return Array.from({ length: 5 }, (_, i) =>
+      tasksPool[(offset + i) % tasksPool.length]
+    );
+  }
+
+  let todayTasks = getTodayTasks();
+
+  // حفظ إنجازات اليوم المنتهي قبل بدء اليوم الجديد
+  function checkNewDay() {
+    if (data.date === today()) return false;
+
+    if (data.date && data.completed.length) {
+      const oldTasks = tasksPool.filter(task =>
+        data.completed.includes(task.id)
+      );
+
+      data.history.unshift({
+        date: data.date,
+        completed: oldTasks.map(task => task.name),
+        earned: oldTasks.reduce((sum, task) => sum + task.points, 0)
+      });
     }
 
-    return current;
+    data.history = data.history.slice(0, 30);
+    data.completed = [];
+    data.date = today();
+    todayTasks = getTodayTasks();
+    saveData();
+    render();
+
+    return true;
+  }
+
+  if (data.date !== today()) {
+    checkNewDay();
+  }
+
+  function getLevel() {
+    return [...levels].reverse().find(level => data.xp >= level.xp);
   }
 
   function render() {
@@ -266,6 +308,10 @@ setInterval(checkAdhanTime,15000);
     const progress = next
       ? Math.min(100, ((data.xp - current.xp) / (next.xp - current.xp)) * 100)
       : 100;
+
+    const completedToday = todayTasks.filter(task =>
+      data.completed.includes(task.id)
+    ).length;
 
     container.innerHTML = `
       <div class="noor-xp-profile">
@@ -292,12 +338,13 @@ setInterval(checkAdhanTime,15000);
       </div>
 
       <h2 class="noor-challenge-heading">🎯 تحديات اليوم</h2>
-      <p class="noor-challenge-subtitle">أنجز التحديات واجمع النقاط وارتقِ بمستواك.</p>
+      <p class="noor-challenge-subtitle">
+        أنجزت ${completedToday} من 5 تحديات · تتجدد التحديات عند منتصف الليل.
+      </p>
 
       <div class="noor-task-list">
-        ${tasks.map(task => {
+        ${todayTasks.map(task => {
           const done = data.completed.includes(task.id);
-
           return `
             <div class="noor-task ${done ? 'completed' : ''}">
               <div class="noor-task-icon">${task.icon}</div>
@@ -305,10 +352,8 @@ setInterval(checkAdhanTime,15000);
                 <strong>${task.name}</strong>
                 <span>+${task.points} XP</span>
               </div>
-              <button
-                class="noor-task-button"
-                data-task="${task.id}"
-                ${done ? 'disabled' : ''}>
+              <button class="noor-task-button"
+                data-task="${task.id}" ${done ? 'disabled' : ''}>
                 ${done ? 'تم الإنجاز ✓' : 'أنجزت التحدي'}
               </button>
             </div>
@@ -326,15 +371,28 @@ setInterval(checkAdhanTime,15000);
         `).join('')}
       </div>
 
+      <div class="noor-level-list">
+        <h3>📅 سجل الإنجازات السابقة</h3>
+        ${data.history.length
+          ? data.history.map(day => `
+              <div class="noor-level-row">
+                <span>${day.date}</span>
+                <span>${day.earned} XP · ${day.completed.length} إنجاز</span>
+              </div>
+            `).join('')
+          : '<p>ستظهر إنجازاتك السابقة هنا بعد انتهاء أول يوم.</p>'}
+      </div>
+
       <p class="noor-xp-note">
-        يتم حفظ نقاطك على هذا المتصفح. سجّل إنجاز التحدي بعد إتمامه بالفعل.
+        نقاطك محفوظة على هذا المتصفح. أكّد إنجاز التحدي بعد إتمامه بالفعل.
       </p>
     `;
 
     container.querySelectorAll('[data-task]').forEach(button => {
       button.addEventListener('click', () => {
-        const task = tasks.find(t => t.id === button.dataset.task);
+        checkNewDay();
 
+        const task = todayTasks.find(t => t.id === button.dataset.task);
         if (!task || data.completed.includes(task.id)) return;
 
         data.completed.push(task.id);
@@ -348,172 +406,89 @@ setInterval(checkAdhanTime,15000);
     });
   }
 
-  // إضافة التصميم دون تعديل ملفات CSS الأصلية
-  const style = document.createElement('style');
+  // فحص تغير التاريخ حتى لو الموقع مفتوح
+  setInterval(checkNewDay, 15000);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) checkNewDay();
+  });
 
-  style.textContent = `
-    .noor-xp-profile {
-      background: linear-gradient(135deg, #176b50, #103e35);
-      color: white;
-      border-radius: 18px;
-      padding: 22px;
-      margin-bottom: 25px;
-    }
-
-    .noor-xp-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .noor-xp-caption {
-      opacity: .85;
-      font-size: 14px;
-    }
-
-    .noor-xp-top h2 {
-      margin: 8px 0;
-    }
-
-    .noor-xp-total {
-      text-align: center;
-    }
-
-    .noor-xp-total strong {
-      display: block;
-      font-size: 30px;
-    }
-
-    .noor-xp-progress {
-      height: 11px;
-      background: #ffffff35;
-      border-radius: 20px;
-      overflow: hidden;
-      margin-top: 18px;
-    }
-
-    .noor-xp-progress div {
-      height: 100%;
-      background: #f5cf68;
-      border-radius: 20px;
-      transition: width .4s;
-    }
-
-    .noor-xp-next {
-      font-size: 13px;
-      margin-bottom: 0;
-    }
-
-    .noor-challenge-heading {
-      margin-top: 25px;
-    }
-
-    .noor-challenge-subtitle {
-      opacity: .75;
-      margin-bottom: 18px;
-    }
-
-    .noor-task {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 15px;
-      margin-bottom: 12px;
-      border-radius: 14px;
-      background: var(--card, #f5f5f5);
-      border: 1px solid var(--border, #ddd);
-    }
-
-    .noor-task.completed {
-      opacity: .7;
-      border-color: #27966b;
-    }
-
-    .noor-task-icon {
-      font-size: 25px;
-    }
-
-    .noor-task-info {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .noor-task-info strong,
-    .noor-task-info span {
-      display: block;
-    }
-
-    .noor-task-info span {
-      color: #27966b;
-      font-size: 13px;
-      margin-top: 5px;
-    }
-
-    .noor-task-button {
-      border: 0;
-      border-radius: 10px;
-      padding: 10px;
-      background: #176b50;
-      color: white;
-      cursor: pointer;
-      font-family: inherit;
-      font-size: 12px;
-    }
-
-    .noor-task-button:disabled {
-      background: #777;
-      cursor: default;
-    }
-
-    .noor-level-list {
-      margin-top: 25px;
-      padding: 18px;
-      border-radius: 15px;
-      background: var(--card, #f5f5f5);
-    }
-
-    .noor-level-row {
-      display: flex;
-      justify-content: space-between;
-      padding: 11px 4px;
-      border-bottom: 1px solid var(--border, #ddd);
-      opacity: .5;
-    }
-
-    .noor-level-row.unlocked {
-      opacity: 1;
-      font-weight: bold;
-    }
-
-    .noor-xp-note {
-      font-size: 12px;
-      opacity: .7;
-      margin-top: 18px;
-    }
-
-    @media(max-width:450px) {
-      .noor-task {
-        flex-wrap: wrap;
-      }
-
-      .noor-task-button {
-        width: 100%;
-      }
-    }
-  `;
-
-  document.head.appendChild(style);
-
-  // إنشاء قسم التحديات داخل صفحة اليوم
   const dailyPage = document.getElementById('page-daily');
 
-  if (dailyPage) {
+  if (dailyPage && !document.getElementById('noorChallenges')) {
     const section = document.createElement('section');
     section.id = 'noorChallenges';
     dailyPage.prepend(section);
-    render();
   }
+
+  const style = document.createElement('style');
+  style.textContent = `
+    .noor-xp-profile {
+      background: linear-gradient(135deg,#176b50,#103e35);
+      color:white;
+      border-radius:18px;
+      padding:22px;
+      margin-bottom:25px;
+    }
+    .noor-xp-top {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+    }
+    .noor-xp-caption { opacity:.85;font-size:14px; }
+    .noor-xp-top h2 { margin:8px 0; }
+    .noor-xp-total { text-align:center; }
+    .noor-xp-total strong { display:block;font-size:30px; }
+    .noor-xp-progress {
+      height:11px;background:#ffffff35;border-radius:20px;
+      overflow:hidden;margin-top:18px;
+    }
+    .noor-xp-progress div {
+      height:100%;background:#f5cf68;border-radius:20px;
+      transition:width .4s;
+    }
+    .noor-xp-next { font-size:13px;margin-bottom:0; }
+    .noor-challenge-heading { margin-top:25px;color:#111; }
+    .noor-challenge-subtitle { color:#111;margin-bottom:18px; }
+    .noor-task {
+      display:flex;align-items:center;gap:12px;padding:15px;
+      margin-bottom:12px;border-radius:14px;
+      background:var(--card,#f5f5f5);
+      border:1px solid var(--border,#ddd);
+    }
+    .noor-task.completed { opacity:.7;border-color:#27966b; }
+    .noor-task-icon { font-size:25px; }
+    .noor-task-info { flex:1;min-width:0; }
+    .noor-task-info strong,.noor-task-info span {
+      display:block;color:#111;
+    }
+    .noor-task-info span {
+      color:#16804f!important;font-size:13px;margin-top:5px;
+    }
+    .noor-task-button {
+      border:0;border-radius:10px;padding:10px;
+      background:#176b50;color:white;cursor:pointer;
+      font-family:inherit;font-size:12px;
+    }
+    .noor-task-button:disabled { background:#777;cursor:default; }
+    .noor-level-list {
+      margin-top:25px;padding:18px;border-radius:15px;
+      background:var(--card,#f5f5f5);color:#111;
+    }
+    .noor-level-row {
+      display:flex;justify-content:space-between;padding:11px 4px;
+      border-bottom:1px solid var(--border,#ddd);opacity:.5;
+    }
+    .noor-level-row.unlocked { opacity:1;font-weight:bold; }
+    .noor-xp-note { font-size:12px;opacity:.7;margin-top:18px; }
+    @media(max-width:450px) {
+      .noor-task { flex-wrap:wrap; }
+      .noor-task-button { width:100%; }
+    }
+  `;
+  document.head.appendChild(style);
+
+  render();
 })();
 
 (function addTopLevelBadge() {
