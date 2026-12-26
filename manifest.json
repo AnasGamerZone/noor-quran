@@ -1,0 +1,13 @@
+{
+  "background_color": "#ffffff",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "نور للقرآن الكريم",
+  "orientation": "portrait",
+  "scope": "/",
+  "short_name": "نور",
+  "start_url": "//noor-quran/",
+  "theme_color": "#14543d",
+  "description": "تطبيق إسلامي للقرآن الكريم والأذكار ومواقيت الصلاة",
+  "id": "/noor-quran/"
+}
