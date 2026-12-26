@@ -1,3 +1,9 @@
+function format12(time) {
+  const [h, m] = time.split(' ')[0].split(':').map(Number);
+  const hour = h % 12 || 12;
+  const period = h < 12 ? 'صباحًا' : 'مساءً';
+  return `${hour}:${String(m).padStart(2,'0')} ${period}`;
+}
 const $ = (s, root=document) => root.querySelector(s);
 const $$ = (s, root=document) => [...root.querySelectorAll(s)];
 const pages = ['home','quran','adhkar','daily','prayer','qibla'];
@@ -125,7 +131,7 @@ async function locate(){
 }
 $('#locateBtn').onclick=locate;$('#qiblaLocateBtn').onclick=locate;
 async function loadPrayerTimes(lat,lon){
- const method=$('#methodSelect').value;try{const r=await fetch(`https://api.aladhan.com/v1/timings?latitude=${lat}&longitude=${lon}&method=${method}`);if(!r.ok)throw Error();const data=(await r.json()).data;prayerData=data;const t=data.timings;const order=['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'];const now=new Date();const mins=now.getHours()*60+now.getMinutes();let next=order.find(k=>{const [h,m]=t[k].split(' ')[0].split(':').map(Number);return h*60+m>mins});if(!next)next='Fajr';$('#nextPrayerName').textContent=prayerNames[next];$('#nextPrayerTime').textContent=t[next];$('#prayerGrid').innerHTML=order.map(k=>`<div class="panel prayer-card ${k===next?'next':''}"><div class="prayer-icon">${({Fajr:'☀',Sunrise:'◌',Dhuhr:'☼',Asr:'◷',Maghrib:'◒',Isha:'☾'})[k]}</div><b>${prayerNames[k]}</b><strong>${t[k]}</strong></div>`).join('');$('#hijriDate').textContent=`${data.date.hijri.day} ${data.date.hijri.month.ar} ${data.date.hijri.year} هـ`;}
+ const method=$('#methodSelect').value;try{const r=await fetch(`https://api.aladhan.com/v1/timings?latitude=${lat}&longitude=${lon}&method=${method}`);if(!r.ok)throw Error();const data=(await r.json()).data;prayerData=data;const t=data.timings;const order=['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'];const now=new Date();const mins=now.getHours()*60+now.getMinutes();let next=order.find(k=>{const [h,m]=t[k].split(' ')[0].split(':').map(Number);return h*60+m>mins});if(!next)next='Fajr';$('#nextPrayerName').textContent=prayerNames[next];$('#nextPrayerTime').textContent=format12(t[next]);$('#prayerGrid').innerHTML=order.map(k=>`<div class="panel prayer-card ${k===next?'next':''}"><div class="prayer-icon">${({Fajr:'☀',Sunrise:'◌',Dhuhr:'☼',Asr:'◷',Maghrib:'◒',Isha:'☾'})[k]}</div><b>${prayerNames[k]}</b><strong>${format12(t[k])}</strong></div>`).join('');$('#hijriDate').textContent=`${data.date.hijri.day} ${data.date.hijri.month.ar} ${data.date.hijri.year} هـ`;}
  catch(e){$('#prayerGrid').innerHTML='<div class="panel empty-state">تعذر تحميل المواقيت. تحقق من اتصال الإنترنت.</div>'}
 }
 $('#methodSelect').onchange=()=>{if(userCoords)loadPrayerTimes(userCoords.lat,userCoords.lon)};
