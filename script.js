@@ -516,3 +516,71 @@ setInterval(checkAdhanTime,15000);
   }
 })();
 
+(function addTopLevelBadge() {
+  const topbar = document.querySelector('.topbar');
+  if (!topbar) return;
+
+  const badge = document.createElement('button');
+  badge.className = 'noor-top-level';
+  badge.type = 'button';
+  badge.title = 'اضغط لفتح التحديات اليومية';
+
+  const style = document.createElement('style');
+  style.textContent = `
+    .noor-top-level {
+      border: 1px solid #27966b;
+      background: #176b50;
+      color: white;
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-weight: bold;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .topbar { flex-wrap: wrap; }
+  `;
+  document.head.appendChild(style);
+  topbar.appendChild(badge);
+
+  function updateBadge() {
+    let data;
+    try {
+      data = JSON.parse(
+        localStorage.getItem('noor-xp-system-v1')
+      ) || { xp: 0 };
+    } catch {
+      data = { xp: 0 };
+    }
+
+    const levels = [
+      { name: 'مبتدئ', xp: 0 },
+      { name: 'مجتهد', xp: 100 },
+      { name: 'مواظب', xp: 300 },
+      { name: 'متقدم', xp: 600 },
+      { name: 'متميز', xp: 1000 },
+      { name: 'صاحب ورد', xp: 1500 }
+    ];
+
+    const current = [...levels]
+      .reverse()
+      .find(level => data.xp >= level.xp);
+
+    badge.textContent = `⭐ ${current.name} · ${data.xp} XP`;
+  }
+
+  updateBadge();
+
+  const challenges = document.getElementById('noorChallenges');
+  if (challenges) {
+    new MutationObserver(updateBadge).observe(challenges, {
+      childList: true,
+      subtree: true
+    });
+  }
+
+  badge.onclick = () => {
+    document.querySelector('[data-page="daily"]')?.click();
+  };
+})();
+
