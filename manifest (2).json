@@ -1,18 +1,31 @@
+
 {
-  "background_color": "#ffffff",
+  "id": "/noor-quran/",
+  "name": "نور للقرآن الكريم",
+  "short_name": "نور",
+  "description": "تطبيق إسلامي للقرآن الكريم والأذكار ومواقيت الصلاة",
+  "start_url": "/noor-quran/",
+  "scope": "/noor-quran/",
+  "lang": "ar",
   "dir": "rtl",
   "display": "standalone",
-  "name": "نور للقرآن الكريم",
   "orientation": "portrait",
-  "scope": "//noor-quran/",
-  "short_name": "نور",
-  "start_url": "//noor-quran/",
+  "background_color": "#ffffff",
   "theme_color": "#14543d",
-  "description": "تطبيق إسلامي للقرآن الكريم والأذكار ومواقيت الصلاة",
-  "id": "/noor-quran/",
-  "lang": "ar",
   "categories": [
     "books",
     "education"
+  ],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
   ]
 }
