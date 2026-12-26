@@ -583,4 +583,21 @@ setInterval(checkAdhanTime,15000);
     document.querySelector('[data-page="daily"]')?.click();
   };
 })();
+const challengeTextStyle = document.createElement('style');
 
+challengeTextStyle.textContent = `
+  .noor-task-info strong {
+    color: #111 !important;
+  }
+
+  .noor-task-info span {
+    color: #16804f !important;
+  }
+
+  .noor-challenge-heading,
+  .noor-challenge-subtitle {
+    color: #111 !important;
+  }
+`;
+
+document.head.appendChild(challengeTextStyle);
