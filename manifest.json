@@ -1,13 +1,23 @@
+
 {
-  "background_color": "#ffffff",
-  "dir": "ltr",
-  "display": "standalone",
+  "id": "/noor-quran/",
   "name": "نور للقرآن الكريم",
-  "orientation": "portrait",
-  "scope": "/",
   "short_name": "نور",
-  "start_url": "//noor-quran/",
-  "theme_color": "#14543d",
   "description": "تطبيق إسلامي للقرآن الكريم والأذكار ومواقيت الصلاة",
-  "id": "/noor-quran/"
+  "start_url": "/noor-quran/",
+  "scope": "/noor-quran/",
+  "lang": "ar",
+  "dir": "rtl",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#14543d",
+  "categories": ["books", "education"],
+  "icons": [
+    {
+      "src": "./Noor_%20An%20Illuminated%20Quranic%20Nightscape.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
 }
