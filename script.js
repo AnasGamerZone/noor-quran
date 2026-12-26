@@ -635,6 +635,7 @@ setInterval(checkAdhanTime,15000);
           }
         }
         result.hidden = !result.hidden;
+result.style.display = result.hidden ? 'none' : 'block';
         button.textContent = result.hidden ? '📘 التفسير الميسر' : 'إخفاء التفسير';
       };
 
@@ -649,3 +650,91 @@ setInterval(checkAdhanTime,15000);
     if (!document.hidden) checkNewDay();
   });
 })();
+// تحسين وضوح النصوص والألوان في موقع نور
+const noorReadabilityFix = document.createElement('style');
+
+noorReadabilityFix.textContent = `
+  #noorChallenges,
+  #page-achievements {
+    color: #172b24 !important;
+    font-size: 17px !important;
+    line-height: 1.9 !important;
+  }
+
+  #noorChallenges h2,
+  #noorChallenges h3,
+  #page-achievements h2,
+  #page-achievements h3 {
+    color: #14543d !important;
+    font-size: 22px !important;
+  }
+
+  .noor-task,
+  .noor-level-list,
+  .noor-stats-card,
+  .noor-history {
+    background: #ffffff !important;
+    color: #172b24 !important;
+    font-size: 16px !important;
+  }
+
+  .noor-task-info strong {
+    color: #172b24 !important;
+    font-size: 16px !important;
+  }
+
+  .noor-task-info span {
+    color: #16804d !important;
+    font-size: 15px !important;
+  }
+
+  .noor-level-row,
+  .noor-history-row {
+    color: #172b24 !important;
+    font-size: 15px !important;
+  }
+
+  .noor-badge {
+    color: #172b24 !important;
+    background: #ffffff !important;
+    font-size: 15px !important;
+  }
+
+  .noor-badge.earned {
+    background: #fff8e8 !important;
+  }
+
+  .noor-badge small {
+    color: #344b40 !important;
+  }
+
+  .noor-stats-grid small {
+    color: #344b40 !important;
+    font-size: 13px !important;
+  }
+
+  .ayah-tafsir-text {
+    display: block;
+    background: #f1f5ef !important;
+    color: #172b24 !important;
+    font-size: 17px !important;
+    line-height: 2 !important;
+    padding: 14px !important;
+  }
+
+  .ayah-tafsir-text[hidden] {
+    display: none !important;
+  }
+
+  .ayah-tafsir-btn {
+    font-size: 15px !important;
+    font-weight: bold !important;
+  }
+
+  .noor-xp-note {
+    color: #344b40 !important;
+    font-size: 14px !important;
+  }
+`;
+
+document.head.appendChild(noorReadabilityFix);
