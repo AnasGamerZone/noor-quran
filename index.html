@@ -121,5 +121,14 @@
   </div>
   <div id="toast" class="toast"></div>
   <script src="script.js"></script>
-</body>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(() => console.log("Noor Service Worker registered"))
+      .catch(error => console.error("Service Worker error:", error));
+  });
+}
+</script>
+  </body>
 </html>
